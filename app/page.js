@@ -28,7 +28,9 @@ export default function Home() {
       <div><Link href="/week-9">
         Week 9 Assignment
       </Link></div>
-      <p>Week 10 Assignment</p>
+      <div><Link href="/week-10">
+        Week 10 Assignment
+      </Link></div>
      </main>
   );
 }
