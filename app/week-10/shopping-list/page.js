@@ -1,41 +1,56 @@
 "use client";
-import { useUserAuth } from "../_utils/auth-context";
 import ItemList from "./item-list";
 import NewItem from "./new-item";
-import { useState } from "react";
-import { useEffect } from "react";
 import MealIdeas from "./meal-ideas";
+import { useState, useEffect } from "react";
+import { useUserAuth } from "../_utils/auth-context";
 import { getItems, addItem } from "../_services/shopping-list-service";
 
 export default function Page() {
     const { user } = useUserAuth();
     const [items, setItems] = useState([]);
     const [selectedItemName, setSelectedItemName] = useState("");
+
+    async function loadItems() {
+        const userItems = await getItems(user.uid);
+        setItems(userItems);
+    }
+
     useEffect(() => {
-        if (user) {
-            getItems(user.uid).then((items) => setItems(items));
-        }
+        if (user) loadItems();
     }, [user]);
-    function handleAddItem(newItem) {
-        if (user) {
-            addItem(user.uid, newItem).then((addedItem) => {
-                setItems((items) => [...items, addedItem]);
-            });
-        }
-    }
-    function handleItemSelect(item) {
-        setSelectedItemName(item.name);
-    }
-    if (!user) {
-        return null;
-    }
+
+    const handleAddItem = async (item) => {
+        const { id, ...itemData } = item;
+        const newId = await addItem(user.uid, itemData);
+        setItems((prev) => [...prev, { id: newId, ...itemData }]);
+    };
+
+    const handleItemSelect = (item) => {
+        setSelectedItemName(
+            item.name
+                .split(",")[0]
+                .replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF])/g, "")
+                .trim()
+        );
+    };
+
+    if (!user) return null;
 
     return (
         <main>
-            <h1 className="text-red-500 text-2xl font-bold mb-4">Shopping List</h1>
-            <NewItem onAddItem={handleAddItem} />
-            <ItemList items={items} onItemSelect={handleItemSelect} />
-            <MealIdeas ingredient={selectedItemName} />
+            <div className="flex items-start">
+                <div className="w-1/2">
+                    <h1 className="text-center text-3xl font-extrabold p-2">
+                        Shopping List
+                    </h1>
+                    <NewItem onAddItem={handleAddItem} />
+                    <ItemList items={items} onItemSelect={handleItemSelect} />
+                </div>
+                <div className="w-1/2 flex justify-center">
+                    <MealIdeas ingredient={selectedItemName} />
+                </div>
+            </div>
         </main>
-    );
+    )
 }

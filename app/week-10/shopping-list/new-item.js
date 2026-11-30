@@ -1,77 +1,98 @@
-"use client"
+"use client";
 import { useState } from "react";
 
-export default function NewItem({onAddItem}) {
+export default function NewItem({ onAddItem }) {
   const [name, setName] = useState("");
-  const [category, setCategory] = useState("Produce");
   const [quantity, setQuantity] = useState(1);
-  const handleSubmit = (Submission) => {
-    Submission.preventDefault();
-      const newItem = {
-      id: crypto.randomUUID(),
-      name: name,
-      category: category,
-      quantity: quantity
-    };
-    console.log(newItem);
-    onAddItem(newItem);
-    setName("");
-    setCategory("Produce");
-    setQuantity(1);
-  }
+  const [category, setCategory] = useState("produce");
 
   const increment = () => {
-    if (quantity <20) {
-    setQuantity(quantity + 1);}
+    if (quantity < 20) {
+      setQuantity(quantity + 1);
     }
+  };
+
   const decrement = () => {
     if (quantity > 1) {
-    setQuantity(quantity - 1);}
-  }
+      setQuantity(quantity - 1);
+    }
+  };
 
-return (
-<div className="min-h-screen bg-pink-100 flex items-center justify-center p-4">
-    <div className="w-full max-w-xl bg-white border-2 border-pink-200 rounded-2xl shadow-lg p-6">
+  const handleSubmit = (event) => {
+    event.preventDefault();
 
-      <form onSubmit={handleSubmit}>
+    const item = { id: crypto.randomUUID(), name, quantity, category };
 
-    <input type="text" value={name} onChange={(Submission) => 
-        setName(Submission.target.value)} placeholder="Item Name" required 
-        className="w-full box-border border-2 border-pink-200 bg-pink-50 rounded-lg p-3 text-lg text-gray-800 outline-none focus:border-red-300 mb-5"/>
+    onAddItem(item);
     
-        <div className="flex items-center justify-between gap-3 mb-5">
+    setName("");
+    setQuantity(1);
+    setCategory("produce");
+  };
 
-          <div className="flex items-center gap-2 shrink-0">
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="p-4 max-w-md mx-auto bg-white border-2 border-[#cfe0d4] rounded-2xl shadow-lg shadow-[#5b8c6b]/20 mb-8"
+    >
+      <input
+        type="text"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        placeholder="Item name"
+        required
+        className="border-2 border-[#cfe0d4] p-2 rounded-lg w-full text-[#2f5d46] placeholder:text-[#a3b8aa] focus:outline-none focus:border-[#5b8c6b]"
+      />
 
-    <p className="border-2 border-pink-200 bg-pink-50 rounded-lg px-4 py-3 text-xl font-bold text-red-500">{quantity}</p>
+      <div className="flex items-center justify-between gap-4 mt-4">
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={decrement}
+            disabled={quantity === 1}
+            className="bg-[#5b8c6b] text-white px-4 py-2 rounded-full font-bold hover:bg-[#487558] transition-colors disabled:bg-[#e3ece6] disabled:text-[#a3b8aa] disabled:cursor-not-allowed"
+          >
+            -
+          </button>
 
-    <button type="button" onClick={decrement} disabled={quantity === 1} 
-    className="bg-pink-200 hover:bg-pink-300 disabled:opacity-50 text-red-600 rounded-lg px-4 py-3 text-xl font-bold">-</button>
+          <p className="w-8 text-center text-2xl font-bold text-[#2f5d46]">
+            {quantity}
+          </p>
 
-    <button type="button" onClick={increment} disabled={quantity === 20}
-    className="bg-red-400 hover:bg-red-500 disabled:opacity-50 text-white rounded-lg px-4 py-3 text-xl font-bold">+</button>
-
+          <button
+            type="button"
+            onClick={increment}
+            disabled={quantity === 20}
+            className="bg-[#5b8c6b] text-white px-4 py-2 rounded-full font-bold hover:bg-[#487558] transition-colors disabled:bg-[#e3ece6] disabled:text-[#a3b8aa] disabled:cursor-not-allowed"
+          >
+            +
+          </button>
         </div>
-        <select value={category} onChange={(Submission) => 
-        setCategory(Submission.target.value)} className="w-48 min-w-0 border-2 border-pink-200 bg-white text-gray-700 p-3 rounded-lg focus:border-red-300 outline-none">
 
-      <option value="Produce">Produce</option>
-      <option value="Dairy">Dairy</option>
-      <option value="Bakery">Bakery</option>
-      <option value="Meat">Meat</option>
-      <option value="Frozen Foods">Frozen Foods</option>
-      <option value="Canned Goods">Canned Goods</option>
-      <option value="Beverages">Beverages</option>
-      <option value="Snacks">Snacks</option>
-      <option value="Household">Household</option>
-      <option value="Other">Other</option>
-      </select>
+        <select
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+          className="border-2 border-[#cfe0d4] p-2 rounded-lg bg-white text-[#2f5d46] focus:outline-none focus:border-[#5b8c6b]"
+        >
+          <option value="produce">Produce</option>
+          <option value="dairy">Dairy</option>
+          <option value="bakery">Bakery</option>
+          <option value="meat">Meat</option>
+          <option value="frozen foods">Frozen Foods</option>
+          <option value="canned goods">Canned Goods</option>
+          <option value="dry goods">Dry Goods</option>
+          <option value="beverages">Beverages</option>
+          <option value="snacks">Snacks</option>
+          <option value="household">Household</option>
+          <option value="other">Other</option>
+        </select>
       </div>
-      <button type="submit" className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-5 rounded-lg shadow-sm transition-colors">
-      NewItem
-    </button>
+
+      <button
+        type="submit"
+        className="w-full bg-[#5b8c6b] text-white px-4 py-2 rounded-full font-semibold mt-4 hover:bg-[#487558] transition-colors"
+      > Add Item
+      </button>
     </form>
-    </div>
-</div>
-)
+  );
 }
